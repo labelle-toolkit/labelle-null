@@ -6,7 +6,7 @@
     .dependencies = .{
         // labelle-core supplies the window/input/render contracts + behavioral
         // conformance suites the test-only `src/contract_check.zig` compile-proves
-        // this backend against (labelle-assembler#502). Pinned to v1.22.0 (has
+        // this backend against (labelle-assembler#502). Pinned to v3.0.0 (has
         // window_contract.zig + conformance.zig).
         //
         // Lazy + test-only: a generated game that consumes labelle-null evaluates
@@ -16,8 +16,8 @@
         // b.dependencyLazy, when it is the build root), keeping normal module
         // resolution dependency-free.
         .labelle_core = .{
-            .url = "https://github.com/labelle-toolkit/labelle-core/archive/refs/tags/v1.22.0.tar.gz",
-            .hash = "labelle_core-1.22.0-OauRcMkFBgCFj-reWQnyVqtZBYsfbSFQkHY971oQduWl",
+            .url = "https://github.com/labelle-toolkit/labelle-core/archive/refs/tags/v3.0.0.tar.gz",
+            .hash = "labelle_core-3.0.0-OauRcEe0BwC1BFH2V78iHixmFD8WIoyqWA_-DlkjsXIO",
             .lazy = true,
         },
     },
