@@ -64,11 +64,15 @@ pub fn build(b: *std.Build) void {
     // module graph consumed by generated games untouched. null links no C, so
     // the behavioral runWindowSuite RUNS host-side.
     //
-    // labelle_core is a LAZY dependency (test-only): resolving it only inside
-    // this `test`-step-gated block means a normal `zig build` — including the
-    // build.zig a generated game evaluates to expose the backend modules — never
-    // fetches it, so production/offline null-backend builds stay dependency-free.
-    if (b.lazyDependency("labelle_core", .{ .target = target, .optimize = optimize })) |core_dep| {
+    // labelle_core is a LAZY dependency (test-only). It is requested only when
+    // this package is the build root (`b.isRoot()`): the build.zig a generated
+    // game evaluates to expose the backend modules never asks for it, so
+    // production/offline null-backend builds stay dependency-free. When it is
+    // needed but not fetched yet, `dependencyLazy` reports
+    // `error.LazyDependencyNeeded`; the build system then fetches it and runs
+    // this script again, so the first pass just skips the contract check.
+    if (!b.isRoot()) return;
+    if (b.dependencyLazy("labelle_core", .{ .target = target, .optimize = optimize })) |core_dep| {
         const core_mod = core_dep.module("labelle-core");
         const contract_check = b.addTest(.{
             .root_module = b.createModule(.{
@@ -84,5 +88,7 @@ pub fn build(b: *std.Build) void {
             }),
         });
         test_step.dependOn(&b.addRunArtifact(contract_check).step);
+    } else |err| switch (err) {
+        error.LazyDependencyNeeded => {},
     }
 }
