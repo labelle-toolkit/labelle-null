@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: mlugg/setup-zig@v2
         with:
-          version: 0.16.0
+          version: 0.17.1
       # Pure Zig, zero native deps — no system libs to install.
       - name: Build + test
         run: zig build test
