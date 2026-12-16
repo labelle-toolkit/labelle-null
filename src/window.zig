@@ -67,7 +67,7 @@ pub fn shouldQuit() bool {
 }
 
 /// The null backend has no window, so it is never fullscreen. Provided for
-/// parity with the real backends (raylib/bgfx/sdl/wgpu) so the engine's
+/// parity with the real backends (bgfx/sdl/wgpu) so the engine's
 /// fullscreen API links and compiles cleanly against the headless backend.
 pub fn isFullscreen() bool {
     return false;
