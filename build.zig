@@ -10,6 +10,7 @@ const std = @import("std");
 /// then exits cleanly. Removes the xvfb dependency for headless Linux CI.
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
+    const skip_foreign = b.option(bool, "skip-foreign", "Build but skip running tests for targets this host cannot execute") orelse false;
     const optimize = b.standardOptimizeOption(.{});
 
     // ── Gfx backend module ──────────────────────────────────────────
@@ -53,7 +54,13 @@ pub fn build(b: *std.Build) void {
                 .optimize = optimize,
             }),
         });
-        test_step.dependOn(&b.addRunArtifact(t).step);
+        const run_t = b.addRunArtifact(t);
+        // -Dskip-foreign (CI's macOS cross-compile): a test binary this host
+        // cannot run is built, then its run is skipped. Off by default, so a
+        // foreign -Dtarget without an emulator still fails instead of passing
+        // with no test run.
+        run_t.skip_foreign_checks = skip_foreign;
+        test_step.dependOn(&run_t.step);
     }
 
     // ── labelle-core contract conformance self-check (#502) ─────────
@@ -87,7 +94,13 @@ pub fn build(b: *std.Build) void {
                 },
             }),
         });
-        test_step.dependOn(&b.addRunArtifact(contract_check).step);
+        const run_contract_check = b.addRunArtifact(contract_check);
+        // -Dskip-foreign (CI's macOS cross-compile): a test binary this host
+        // cannot run is built, then its run is skipped. Off by default, so a
+        // foreign -Dtarget without an emulator still fails instead of passing
+        // with no test run.
+        run_contract_check.skip_foreign_checks = skip_foreign;
+        test_step.dependOn(&run_contract_check.step);
     } else |err| switch (err) {
         error.LazyDependencyNeeded => {},
     }
