@@ -53,7 +53,11 @@ pub fn build(b: *std.Build) void {
                 .optimize = optimize,
             }),
         });
-        test_step.dependOn(&b.addRunArtifact(t).step);
+        const run_t = b.addRunArtifact(t);
+        // CI cross-compiles the tests for macOS (-Dtarget=*-macos): a binary
+        // this host cannot run is built and checked, then skipped.
+        run_t.skip_foreign_checks = true;
+        test_step.dependOn(&run_t.step);
     }
 
     // ── labelle-core contract conformance self-check (#502) ─────────
@@ -87,7 +91,11 @@ pub fn build(b: *std.Build) void {
                 },
             }),
         });
-        test_step.dependOn(&b.addRunArtifact(contract_check).step);
+        const run_contract_check = b.addRunArtifact(contract_check);
+        // CI cross-compiles the tests for macOS (-Dtarget=*-macos): a binary
+        // this host cannot run is built and checked, then skipped.
+        run_contract_check.skip_foreign_checks = true;
+        test_step.dependOn(&run_contract_check.step);
     } else |err| switch (err) {
         error.LazyDependencyNeeded => {},
     }
