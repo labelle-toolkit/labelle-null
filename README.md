@@ -7,7 +7,7 @@ Pure Zig, **zero dependencies, no native artifact** — every backend module (gf
 ## Use it
 
 ```zig
-.backend_package = .{ .name = "null", .repo = "github.com/labelle-toolkit/labelle-null", .version = "0.5.0" },
+.backend_package = .{ .name = "null", .repo = "github.com/labelle-toolkit/labelle-null", .version = "0.6.0" },
 ```
 
 A `.backend = .null` line is not needed next to it.
